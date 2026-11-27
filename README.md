@@ -25,12 +25,6 @@ Open the dashboard, try **Audit now**, **Discover Fly.io Apps**, and the **Zero 
 
 > SiteDoctor watches your websites, explains regressions in plain English, and drafts GitHub fixes or Box archives — with an explicit Approve button, and with a live “Zero secrets on disk” proof panel for the judges.
 
-## Why this is a Grand Prize contender
-
-- **It is a real personal agent**, not a one-shot script: a scheduled watchdog, a chat/command interface, historical memory, and approved write-back to GitHub and Box.
-- **It showcases the Sprites connector model** the judges built: managed OpenRouter, OAuth GitHub + Box, BYOK Pinecone + Ollama — auto-detected, gracefully degraded to local SQLite when a connector is missing, and lit up the moment you grant the Sprite access.
-- **The killer feature is proof.** The dashboard inspects the process environment and filesystem, then shows a live log of gateway calls made *without* an `Authorization` header. The Sprite is identified by Fly.io request signatures; provider tokens stay in the organization control plane.
-
 ## What it does
 
 1. **Audits any URL** for HTTP status and latency, TLS certificate expiry, security headers (HSTS, CSP, X-Content-Type-Options, X-Frame-Options / `frame-ancestors`, Referrer-Policy, Permissions-Policy), broken links, SEO meta tags, Open Graph / Twitter cards, robots.txt and sitemaps, and basic accessibility (lang, alt text, form labels, heading order, iframe titles).
