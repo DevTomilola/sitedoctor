@@ -1,0 +1,42 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local data and databases
+data/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Secrets — never commit
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+id_rsa
+id_ed25519
+
+# Sprites CLI local state
+.sprite
+.sprites/
+
+# Demo / video build artifacts (demo.mp4 is published via GitHub Release)
+demo.mp4
+demo-assets/
+*.mp4
+*.mov
+*.wav
+/tmp/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/

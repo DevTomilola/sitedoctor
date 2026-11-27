@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SiteDoctor — Zero-Keys Website Guardian</title>
+  <meta name="description" content="Personal website guardian agent that runs on a Fly.io Sprite. Audits, watches, and fixes sites with zero provider API keys on disk.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect fill='%23070b12' width='64' height='64' rx='14'/><path fill='%233ee0c5' d='M18 32h8v14h12V32h8L32 12z'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <svg viewBox="0 0 48 48"><rect width="48" height="48" rx="12" fill="#10232b"/><path d="M14 26h6.5v11h7V26H34L24 10z" fill="#3ee0c5"/><circle cx="24" cy="26" r="3.2" fill="#070b12"/></svg>
+        </div>
+        <div>
+          <div class="brand-name">SiteDoctor</div>
+          <div class="brand-sub">Zero-keys guardian</div>
+        </div>
+      </div>
+
+      <nav class="nav" id="nav">
+        <button data-view="dashboard" class="active">Dashboard</button>
+        <button data-view="watchdog">Watchdog</button>
+        <button data-view="chat">Agent chat</button>
+        <button data-view="proof">Zero secrets</button>
+        <button data-view="connectors">Connectors</button>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div class="pill" id="runtime-pill">checking runtime…</div>
+        <p class="muted tiny">Hacksgiving 2026 · Fly.io Sprites<br>Gateway calls only — no keys on disk.</p>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <form id="audit-form" class="audit-form" autocomplete="off">
+          <label class="sr-only" for="url-input">Website URL</label>
+          <span class="input-prefix">https://</span>
+          <input id="url-input" type="text" placeholder="your-site.com" required>
+          <button type="submit" class="btn primary" id="audit-btn">Audit now</button>
+        </form>
+        <div class="top-meta">
+          <div class="score-mini" id="score-mini" hidden>
+            <span class="score-num" id="score-mini-num">—</span>
+            <span class="muted">last score</span>
+          </div>
+        </div>
+      </header>
+
+      <section class="view" id="view-dashboard">
+        <div class="hero-empty" id="empty-state">
+          <p class="kicker">Personal website guardian</p>
+          <h1>Catch regressions before your users do.</h1>
+          <p class="lede">SiteDoctor audits TLS, security headers, broken links, SEO, Open Graph, robots/sitemaps, and accessibility — then explains root causes and drafts fixes. GitHub PRs and Box archives always wait for your approval.</p>
+          <div class="hint-row">
+            <button class="btn ghost" data-demo="https://example.com">Try example.com</button>
+            <button class="btn ghost" data-demo="https://fly.io">Try fly.io</button>
+          </div>
+        </div>
+
+        <div id="audit-workspace" hidden>
+          <div class="grid-2">
+            <article class="card score-card">
+              <div class="score-ring" id="score-ring">
+                <svg viewBox="0 0 120 120">
+                  <circle class="track" cx="60" cy="60" r="52"></circle>
+                  <circle class="value" cx="60" cy="60" r="52" id="score-arc"></circle>
+                </svg>
+                <div class="score-label">
+                  <strong id="score-value">—</strong>
+                  <span>health score</span>
+                </div>
+              </div>
+              <div class="score-copy">
+                <h2 id="audit-host">—</h2>
+                <p class="muted" id="audit-summary"></p>
+                <div class="stat-row" id="audit-stats"></div>
+              </div>
+            </article>
+            <article class="card analysis-card">
+              <div class="card-head">
+                <h3>Agent diagnosis</h3>
+                <span class="tag" id="analysis-tag">local</span>
+              </div>
+              <div class="prose" id="analysis-body">Run an audit to generate a diagnosis. With OpenRouter or Ollama attached, the agent writes root-cause analysis through the Sprites gateway — never with a key on this machine.</div>
+            </article>
+          </div>
+
+          <article class="card" id="diff-card" hidden>
+            <div class="card-head"><h3>Since last audit</h3><span class="tag" id="diff-tag"></span></div>
+            <div id="diff-body"></div>
+          </article>
+
+          <article class="card">
+            <div class="card-head">
+              <h3>Findings</h3>
+              <div class="filters" id="severity-filters">
+                <button data-sev="all" class="active">All</button>
+                <button data-sev="critical">Critical</button>
+                <button data-sev="warn">Warn</button>
+                <button data-sev="info">Info</button>
+                <button data-sev="pass">Pass</button>
+              </div>
+            </div>
+            <div class="findings" id="findings"></div>
+          </article>
+
+          <div class="grid-2">
+            <article class="card">
+              <div class="card-head"><h3>Approved actions</h3></div>
+              <form id="action-form" class="stack">
+                <label>Linked GitHub repo <input id="repo-input" placeholder="owner/name"></label>
+                <div class="hint-row">
+                  <button type="button" class="btn" id="draft-issue">Draft issue</button>
+                  <button type="button" class="btn" id="draft-pr">Draft pull request</button>
+                  <button type="button" class="btn" id="draft-box">Archive to Box</button>
+                </div>
+                <p class="muted tiny">Nothing is opened or uploaded until you approve the draft below.</p>
+              </form>
+              <div id="drafts" class="drafts"></div>
+            </article>
+            <article class="card">
+              <div class="card-head"><h3>Recent audits</h3></div>
+              <div id="history" class="history"></div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="view-watchdog" hidden>
+        <article class="card">
+          <div class="card-head">
+            <h2>Scheduled watchdog</h2>
+            <span class="tag" id="watchdog-tag">idle</span>
+          </div>
+          <p class="muted">SiteDoctor re-audits watched sites on a cadence, then flags regressions. The Sprite can sleep; the next HTTP hit or service start brings the watchdog back.</p>
+          <form id="watch-form" class="watch-form">
+            <input id="watch-url" required placeholder="https://your-site.com">
+            <select id="watch-interval">
+              <option value="60">Every hour</option>
+              <option value="360">Every 6 hours</option>
+              <option value="1440" selected>Daily</option>
+              <option value="10080">Weekly</option>
+            </select>
+            <button class="btn primary" type="submit">Watch this site</button>
+          </form>
+          <div id="watch-list" class="watch-list"></div>
+        </article>
+        <article class="card">
+          <div class="card-head">
+            <h2>Discover Fly.io apps</h2>
+            <button class="btn primary" type="button" id="discover-fly-btn">Discover Fly.io Apps</button>
+          </div>
+          <p class="muted">Lists Machines apps in your org through the Sprites <code>custom_api</code> gateway — no Fly token on this Sprite — then add their <code>.fly.dev</code> URLs to the watchdog in one click.</p>
+          <div id="fly-apps" class="watch-list"></div>
+        </article>
+      </section>
+
+      <section class="view" id="view-chat" hidden>
+        <article class="card chat-card">
+          <div class="card-head"><h2>Talk to SiteDoctor</h2></div>
+          <div class="chat-log" id="chat-log"></div>
+          <form id="chat-form" class="chat-form">
+            <input id="chat-input" placeholder="audit fly.io, discover fly apps, watch example.com daily…" autocomplete="off" required>
+            <button class="btn primary" type="submit">Send</button>
+          </form>
+        </article>
+      </section>
+
+      <section class="view" id="view-proof" hidden>
+        <article class="card proof-hero">
+          <div class="card-head">
+            <h2>Zero secrets on disk</h2>
+            <span class="tag" id="proof-tag">scanning…</span>
+          </div>
+          <p id="proof-headline" class="lede"></p>
+          <dl class="facts" id="proof-facts"></dl>
+        </article>
+        <div class="grid-2">
+          <article class="card">
+            <div class="card-head"><h3>Environment scan</h3></div>
+            <div id="proof-env" class="scan-list"></div>
+          </article>
+          <article class="card">
+            <div class="card-head"><h3>Filesystem scan</h3></div>
+            <div id="proof-fs" class="scan-list"></div>
+          </article>
+        </div>
+        <article class="card">
+          <div class="card-head"><h3>Live gateway log</h3><button class="btn ghost" id="refresh-logs" type="button">Refresh</button></div>
+          <p class="muted tiny">Every outbound provider call is listed here. No Authorization header is ever sent — the Sprite is identified by Fly.io request signatures.</p>
+          <div id="gateway-log" class="log"></div>
+        </article>
+      </section>
+
+      <section class="view" id="view-connectors" hidden>
+        <article class="card">
+          <div class="card-head"><h2>Sprites connectors</h2><span class="tag" id="conn-tag"></span></div>
+          <p class="muted" id="conn-message"></p>
+          <div class="conn-grid" id="conn-grid"></div>
+          <p class="muted tiny">Setup lives in the Fly.io dashboard: organization → Sprites → Connectors. Grant this Sprite access (name prefix, labels, or allow-all). New connectors deny every Sprite by default.</p>
+          <div class="card-head" style="margin-top:18px">
+            <h3>Fly.io Machines apps</h3>
+            <button class="btn" type="button" id="discover-fly-btn-conn">Discover Fly.io Apps</button>
+          </div>
+          <div id="fly-apps-conn" class="watch-list"></div>
+        </article>
+      </section>
+    </main>
+  </div>
+  <div class="toast" id="toast" hidden></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>
