@@ -4,6 +4,7 @@
 
 ## Live demo (public Sprite)
 
+- **60-second demo video:** [Watch / download the Hacksgiving 2026 demo (MP4)](https://github.com/DevTomilola/sitedoctor/releases/download/hacksgiving-2026/demo.mp4)
 - **Public URL:** [https://sitedoctor-b625h.sprites.app](https://sitedoctor-b625h.sprites.app)
 - **Sprite:** `sitedoctor` in org `ebenezer-akinrinsola`
 - **URL auth:** `public` (demo only)
