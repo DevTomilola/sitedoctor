@@ -186,17 +186,6 @@ tests/selftest.py    Boot + live audit check
 start.sh             Venv, install, uvicorn
 ```
 
-## Hacksgiving submission
-
-- Hackathon: [https://fly.io/hacksgiving/](https://fly.io/hacksgiving/)
-- Official submission form: [Google Form](https://docs.google.com/forms/d/e/1FAIpQLSfZ_xearoDOSRXI3VjAbM4BJlObUdxSFO0SDwyZ8G6M2lapRQ/viewform)
-- Deadline: **midnight PST Sunday, November 29, 2026** (09:00 WAT Monday, November 30)
-- Requirements: built during Hacksgiving week, runs on a Sprite, uses at least one Sprites connector, public code link, demo (video gets informal bonus points), 1–2 sentence description, and a social post tagging `@flydotio`.
-
-Suggested one-liner:
-
-> SiteDoctor is a personal website guardian on a Fly.io Sprite that audits TLS, headers, links, SEO, and accessibility, explains regressions through managed OpenRouter, and opens GitHub fixes or Box archives only after you approve — with a live panel proving zero provider API keys ever touched disk.
-
 ## License
 
 MIT — see [LICENSE](LICENSE). Built for Fly.io Hacksgiving 2026.
