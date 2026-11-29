@@ -23,14 +23,14 @@ Verified on the live Sprite (29 Nov 2026, Africa/Lagos), with no `Authorization`
 | `GET /health` | **HTTP 200**, `inside_sprite: true`, watchdog running |
 | `GET https://api.sprites.dev/v1/gateway/list` from the Sprite | **HTTP 200**, discovered **3** authorized connectors: **Ollama** (`ollama` / `HtO_edaLeYlOnkS45neKhQ`), **GitHub** (`github` / `gN7oM7fmJBJWEi4BLo7ltA`, account DevTomilola), and **Fly.io Machines** (`custom_api` / `i-shRiSaHUIv2bIc6vgROQ`) |
 | Ollama `GET /api/tags` through the gateway | **HTTP 200**, 25 Cloud models including `gpt-oss:20b` and `gpt-oss:120b`, `auth_header_sent: false` |
-| Ollama `POST /api/chat` (`gpt-oss:20b`, `"stream": false`) | **HTTP 402** — the attached Ollama Cloud account has no usage credits (`auth_header_sent: false`). SiteDoctor falls back to the local checklist until credits are added at [ollama.com/plans](https://ollama.com/plans) |
+| Ollama `POST /api/chat` (`gpt-oss:20b`, `"stream": false`) | **HTTP 200**, model `gpt-oss:20b`, `auth_header_sent: false` (~0.6s for a short ping; ~3.5s for a full audit diagnosis) |
 | GitHub `GET /user` through the gateway | **HTTP 200**, `login: DevTomilola`, `auth_header_sent: false` |
 | GitHub `GET /repos/DevTomilola/sitedoctor` through the gateway | **HTTP 200**, public repo, default branch `main`, `auth_header_sent: false` |
 | Fly.io Machines `GET /v1/apps?org_slug=ebenezer-akinrinsola` through the gateway | **HTTP 200**, `auth_header_sent: false`, `total_apps: 0` (no Machines apps in the org yet) |
 | Dashboard connectors panel | **Ollama, GitHub, and Fly.io Machines** show as **attached**; Pinecone / Box remain dark |
-| Draft-an-issue flow | A pending draft is created first; after **Approve & execute**, the gateway `POST /repos/DevTomilola/sitedoctor/issues` returned **HTTP 201** (`auth_header_sent: false`) and opened [issue #1](https://github.com/DevTomilola/sitedoctor/issues/1) — *SiteDoctor demo audit: 82/100 on fly.io*. AI diagnosis text is included in later drafts when the Ollama call succeeds |
+| Draft-an-issue flow | A pending draft is created first; after **Approve & execute**, the gateway `POST /repos/DevTomilola/sitedoctor/issues` returned **HTTP 201** (`auth_header_sent: false`) and opened [issue #1](https://github.com/DevTomilola/sitedoctor/issues/1) — *SiteDoctor demo audit: 82/100 on fly.io*. New drafts include the Ollama diagnosis after Approve |
 | Zero Secrets on Disk proof panel | **100% clean** — 0 env hits, 0 credential files, no Authorization header ever sent |
-| Live audit `https://fly.io` | **82/100**, 26 findings (23 pass, 2 warnings) |
+| Live audit `https://fly.io` | **82/100**, 26 findings (23 pass, 2 warnings), plus a plain-English **Ollama `gpt-oss:20b` diagnosis** (gateway `POST /api/chat` **HTTP 200**) |
 | Live audit `https://example.com` | **42/100**, 23 findings (5 warnings) |
 
 Open the dashboard, try **Audit now**, **Discover Fly.io Apps**, **Draft issue** on `DevTomilola/sitedoctor`, and the **Zero secrets** tab. Both demo URLs are already on the watchdog and in Recent audits.
@@ -75,7 +75,7 @@ curl -s https://api.sprites.dev/v1/gateway/list
 | Box         | OAuth                         | Archive Markdown reports after approval         |
 | Fly.io Machines | **custom_api** (org token stays in the connector) | List Machines apps and add `.fly.dev` URLs to the watchdog in one click |
 
-This demo’s primary LLM is **Ollama Cloud** (bring-your-own-key; there is no Fly-managed Ollama option). OpenRouter remains supported as a fallback (managed or BYOK). GitHub and Box are OAuth. Pinecone is bring-your-own-key. You need **at least one** connector to satisfy the Hacksgiving rule; the agent is useful with zero (audits + watchdog still work) and becomes dramatically more capable as you attach more. Ollama Cloud chat/completions require usage credits on the Ollama account.
+This demo’s primary LLM is **Ollama Cloud** (bring-your-own-key; there is no Fly-managed Ollama option). Live diagnosis and chat were verified through the gateway with model `gpt-oss:20b` (`POST /api/chat`, `"stream": false`, HTTP 200). OpenRouter remains supported as a fallback (managed or BYOK). GitHub and Box are OAuth. Pinecone is bring-your-own-key. You need **at least one** connector to satisfy the Hacksgiving rule; the agent is useful with zero (audits + watchdog still work) and becomes dramatically more capable as you attach more.
 
 ## Quick start (local preview)
 
