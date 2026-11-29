@@ -183,7 +183,12 @@ def _normalize_list(data: Any) -> tuple[list[dict[str, Any]], list[dict[str, Any
             "usage_snippet": item.get("usage_snippet") or item.get("example"),
             "request_scopes_url": item.get("request_scopes_url"),
             "setup_url": item.get("setup_url"),
-            "account": item.get("account") or item.get("label"),
+            "account": (
+                item.get("account")
+                or item.get("username")
+                or item.get("provider_account_name")
+                or item.get("label")
+            ),
             "managed": bool(item.get("managed") or item.get("is_managed")),
             "raw": item,
         }

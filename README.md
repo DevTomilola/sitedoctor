@@ -10,18 +10,28 @@
 - **URL auth:** `public` (demo only)
 - **HTTP service:** `sitedoctor` via `sprite-env`, `--http-port 8080`, survives sleep, wake, and cold boots
 
-Verified on the live Sprite (27 Nov 2026, Africa/Lagos):
+Connectors actually attached to this Sprite:
+
+- **Fly.io Machines** — Custom API, connection `i-shRiSaHUIv2bIc6vgROQ`, access policy Name Prefix `sitedoctor`
+- **GitHub** — OAuth partner connector, connection `gN7oM7fmJBJWEi4BLo7ltA`, account `DevTomilola`, scopes `repo, read:org`, access policy Name Prefix `sitedoctor`
+- **Ollama** — being added (Cloud BYOK). Not attached yet.
+
+Verified on the live Sprite (29 Nov 2026, Africa/Lagos), with no `Authorization` header on any gateway call:
 
 | Check | Result |
 | --- | --- |
 | `GET /health` | **HTTP 200**, `inside_sprite: true`, watchdog running |
-| `GET https://api.sprites.dev/v1/gateway/list` from the Sprite | **HTTP 200**, discovered **Fly.io Machines** (`custom_api` / `i-shRiSaHUIv2bIc6vgROQ`) |
+| `GET https://api.sprites.dev/v1/gateway/list` from the Sprite | **HTTP 200**, discovered **2** authorized connectors: **GitHub** (`github` / `gN7oM7fmJBJWEi4BLo7ltA`, account DevTomilola) and **Fly.io Machines** (`custom_api` / `i-shRiSaHUIv2bIc6vgROQ`) |
+| GitHub `GET /user` through the gateway | **HTTP 200**, `login: DevTomilola`, `auth_header_sent: false` |
+| GitHub `GET /repos/DevTomilola/sitedoctor` through the gateway | **HTTP 200**, public repo, default branch `main`, `auth_header_sent: false` |
 | Fly.io Machines `GET /v1/apps?org_slug=ebenezer-akinrinsola` through the gateway | **HTTP 200**, `auth_header_sent: false`, `total_apps: 0` (no Machines apps in the org yet) |
+| Dashboard connectors panel | GitHub and Fly.io Machines show as **attached**; LLM / Pinecone / Box remain dark |
+| Draft-an-issue flow | A pending draft is created first; after **Approve & execute**, the gateway `POST /repos/DevTomilola/sitedoctor/issues` returned **HTTP 201** (`auth_header_sent: false`) and opened [issue #1](https://github.com/DevTomilola/sitedoctor/issues/1) — *SiteDoctor demo audit: 82/100 on fly.io* |
 | Zero Secrets on Disk proof panel | **100% clean** — 0 env hits, 0 credential files, no Authorization header ever sent |
 | Live audit `https://fly.io` | **82/100**, 26 findings (23 pass, 2 warnings) |
 | Live audit `https://example.com` | **42/100**, 23 findings (5 warnings) |
 
-Open the dashboard, try **Audit now**, **Discover Fly.io Apps**, and the **Zero secrets** tab. Both demo URLs are already on the watchdog and in Recent audits.
+Open the dashboard, try **Audit now**, **Discover Fly.io Apps**, **Draft issue** on `DevTomilola/sitedoctor`, and the **Zero secrets** tab. Both demo URLs are already on the watchdog and in Recent audits.
 
 > SiteDoctor watches your websites, explains regressions in plain English, and drafts GitHub fixes or Box archives — with an explicit Approve button, and with a live “Zero secrets on disk” proof panel for the judges.
 
@@ -150,6 +160,7 @@ In the [Fly.io dashboard](https://fly.io/dashboard): organization → **Sprites 
 4. **Box (OAuth):** Add connection → Box → approve file access (`root_readwrite`). SiteDoctor creates a `SiteDoctor Reports` folder and uploads Markdown only after you approve a draft. Uploads are capped by the connector at 50 MiB.
 5. **Ollama Cloud (BYOK, optional):** Add connection → Ollama → paste an ollama.com API key. There is no Fly-managed Ollama option.
 6. **Fly.io Machines (custom_api):** This entry already has connector `i-shRiSaHUIv2bIc6vgROQ` with access policy Name Prefix `sitedoctor`. SiteDoctor auto-discovers it from `GET /v1/gateway/list` and can list apps at `/v1/apps?org_slug=ebenezer-akinrinsola`.
+7. **This demo's attached connectors:** GitHub OAuth `gN7oM7fmJBJWEi4BLo7ltA` (account DevTomilola) and Fly.io Machines `i-shRiSaHUIv2bIc6vgROQ` are both granted to Sprite name prefix `sitedoctor`. Ollama Cloud is being added next.
 
 Then open each connector and **grant this Sprite access** (name prefix, labels, or allow-all). A new connector denies every Sprite until you do — calls will return `403`. After that, restart or just refresh SiteDoctor; it calls `GET /v1/gateway/list` and lights up new capabilities automatically.
 

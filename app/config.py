@@ -34,10 +34,15 @@ FLY_MACHINES_CONNECTION_ID = os.environ.get(
     "SITEDOCTOR_FLY_MACHINES_CONNECTION_ID", "i-shRiSaHUIv2bIc6vgROQ"
 ).strip()
 
+# GitHub OAuth partner connector (account DevTomilola, policy Name Prefix sitedoctor).
+GITHUB_CONNECTION_ID = os.environ.get(
+    "SITEDOCTOR_GITHUB_CONNECTION_ID", "gN7oM7fmJBJWEi4BLo7ltA"
+).strip()
+
 CONNECTOR_ID_OVERRIDES = {
     "openrouter": os.environ.get("SITEDOCTOR_OPENROUTER_CONNECTION_ID", "").strip(),
     "ollama": os.environ.get("SITEDOCTOR_OLLAMA_CONNECTION_ID", "").strip(),
-    "github": os.environ.get("SITEDOCTOR_GITHUB_CONNECTION_ID", "").strip(),
+    "github": GITHUB_CONNECTION_ID,
     "pinecone": os.environ.get("SITEDOCTOR_PINECONE_CONNECTION_ID", "").strip(),
     "box": os.environ.get("SITEDOCTOR_BOX_CONNECTION_ID", "").strip(),
     "custom_api": FLY_MACHINES_CONNECTION_ID,

@@ -402,7 +402,7 @@ async def draft_github_action(message: str, audit_id: str | None, snapshot: dict
         return {"error": "Tell me the repository as `owner/name` (for example: `open an issue on acme/website`)."}
     kind = "pr" if re.search(r"\b(pr|pull request)\b", message, re.I) else "issue"
     analysis = (audit.get("meta") or {}).get("analysis")
-    title = f"SiteDoctor: {audit.get('score')}/100 on {urlparse(audit['url']).netloc}"
+    title = f"SiteDoctor demo audit: {audit.get('score')}/100 on {urlparse(audit['url']).netloc}"
     if kind == "issue":
         payload = {
             "repo": repo,

@@ -321,6 +321,17 @@ function renderLogs(rows) {
   `).join("") : `<p class="muted">No gateway calls yet. An audit plus connector discovery will appear here.</p>`;
 }
 
+
+function githubDetail(cap) {
+  const conn = (cap && cap.connector) || {};
+  const account = (cap && cap.account) || conn.account || conn.display_name || conn.username || "";
+  const cid = conn.connection_id || "";
+  let detail = "OAuth partner connector — issues & pull requests after your approval";
+  if (account) detail += " · @" + account;
+  if (cid) detail += " · " + cid;
+  return detail;
+}
+
 async function loadConnectors() {
   const data = await api("/api/connectors");
   $("conn-tag").textContent = data.ok ? "discovered" : (data.inside_sprite ? "error" : "local preview");
@@ -333,7 +344,7 @@ async function loadConnectors() {
   const flyId = fly.connection_id || (fly.connector && fly.connector.connection_id) || "";
   const cards = [
     { key: "llm", name: "LLM", detail: "OpenRouter (managed or BYOK) / Ollama Cloud (BYOK)", cap: caps.llm },
-    { key: "github", name: "GitHub", detail: "OAuth — issues & pull requests after your approval", cap: caps.github },
+    { key: "github", name: "GitHub", detail: githubDetail(caps.github), cap: caps.github },
     { key: "pinecone", name: "Pinecone", detail: "BYOK — semantic memory of past findings", cap: caps.pinecone },
     { key: "box", name: "Box", detail: "OAuth — archive Markdown reports after approval", cap: caps.box },
     { key: "fly_machines", name: "Fly.io Machines", detail: "custom_api gateway — list apps and watch .fly.dev URLs" + (flyId ? " · " + flyId : ""), cap: fly },

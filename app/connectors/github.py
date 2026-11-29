@@ -9,7 +9,10 @@ from ..gateway import GatewayError, find_connector, gateway_request
 
 def describe(snapshot: dict[str, Any]) -> dict[str, Any]:
     conn = find_connector(snapshot, "github")
-    return {"available": bool(conn), "style": "oauth", "connector": conn}
+    account = None
+    if conn:
+        account = conn.get("account") or conn.get("display_name") or conn.get("username")
+    return {"available": bool(conn), "style": "oauth", "account": account, "connector": conn}
 
 
 def _cid(snapshot: dict[str, Any]) -> str:

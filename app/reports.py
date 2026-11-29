@@ -74,6 +74,8 @@ def audit_markdown(audit: dict[str, Any], *, diff: dict[str, Any] | None = None,
 def issue_body(audit: dict[str, Any], analysis: str | None = None) -> str:
     problems = [f for f in (audit.get("findings") or []) if f.get("severity") in {"critical", "warn"}]
     lines = [
+        "This is a **SiteDoctor demo audit** from the Hacksgiving 2026 entry.",
+        "",
         f"SiteDoctor audited `{audit.get('url')}` and scored it **{audit.get('score')}/100**.",
         "",
         audit.get("summary") or "",
