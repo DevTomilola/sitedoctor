@@ -103,6 +103,8 @@ async def _enrich(audit: dict[str, Any]) -> None:
             meta = audit.get("meta") or {}
             meta["analysis"] = analysis["text"]
             meta["analysis_provider"] = analysis.get("provider")
+            if analysis.get("model"):
+                meta["analysis_model"] = analysis["model"]
             db.update_audit(audit["id"], meta=meta)
             audit["meta"] = meta
     if caps["pinecone"]["available"]:
@@ -293,7 +295,7 @@ async def _llm_or_fallback(
         if result.get("ok") and result.get("text"):
             extras["provider"] = result.get("provider")
             return result["text"], extras
-        fallback = f"The LLM connector returned an error: {result.get('error')}. Falling back to local reasoning.\n\n"
+        fallback = f"The LLM connector returned an error: {result.get('error')}\n\nFalling back to local reasoning.\n\n"
         return fallback + _local_reply(message, audit, snapshot), extras
     return _local_reply(message, audit, snapshot), extras
 
@@ -301,19 +303,28 @@ async def _llm_or_fallback(
 def _local_reply(message: str, audit: dict[str, Any] | None, snapshot: dict[str, Any]) -> str:
     if audit:
         problems = [f for f in audit.get("findings") or [] if f["severity"] in {"critical", "warn"}]
-        lines = [
-            f"I don't have an LLM connector attached yet, so I'll reason from the last audit of {audit['url']} (score {audit.get('score')}/100).",
-            audit.get("summary") or "",
-        ]
+        llm_on = bool((snapshot.get("capabilities") or {}).get("llm", {}).get("available"))
+        if llm_on:
+            intro = (
+                f"I'll reason from the last audit of {audit['url']} "
+                f"(score {audit.get('score')}/100) until the LLM call succeeds."
+            )
+        else:
+            intro = (
+                f"I don't have an LLM connector attached yet, so I'll reason from the last audit of "
+                f"{audit['url']} (score {audit.get('score')}/100)."
+            )
+        lines = [intro, audit.get("summary") or ""]
         if problems:
             lines.append("Top issues:")
             for f in problems[:8]:
                 lines.append(f"- {f['title']}: {f.get('remediation') or f.get('detail')}")
         else:
             lines.append("No critical or warning findings on that audit.")
-        lines.append(
-            "Attach the managed OpenRouter connector (or Ollama) and grant this Sprite access for a full written diagnosis and code-level fixes."
-        )
+        if not llm_on:
+            lines.append(
+                "Attach Ollama Cloud (or OpenRouter) and grant this Sprite access for a full written diagnosis and code-level fixes."
+            )
         return "\n".join(lines)
     return (
         "I'm SiteDoctor. Give me a URL with `audit https://example.com`, or `watch https://example.com daily` "
@@ -347,7 +358,7 @@ def _status_reply(snapshot: dict[str, Any]) -> str:
     caps = snapshot.get("capabilities") or {}
     bits = []
     for name, label in (
-        ("llm", "LLM (OpenRouter/Ollama)"),
+        ("llm", "LLM (Ollama Cloud / OpenRouter)"),
         ("github", "GitHub"),
         ("pinecone", "Pinecone"),
         ("box", "Box"),

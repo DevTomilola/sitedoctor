@@ -14,19 +14,21 @@ Connectors actually attached to this Sprite:
 
 - **Fly.io Machines** — Custom API, connection `i-shRiSaHUIv2bIc6vgROQ`, access policy Name Prefix `sitedoctor`
 - **GitHub** — OAuth partner connector, connection `gN7oM7fmJBJWEi4BLo7ltA`, account `DevTomilola`, scopes `repo, read:org`, access policy Name Prefix `sitedoctor`
-- **Ollama** — being added (Cloud BYOK). Not attached yet.
+- **Ollama Cloud** — BYOK partner connector, connection `HtO_edaLeYlOnkS45neKhQ`, access policy Name Prefix `sitedoctor`. SiteDoctor uses it as the **primary LLM** (`gpt-oss:20b`, `/api/chat` with `"stream": false`)
 
 Verified on the live Sprite (29 Nov 2026, Africa/Lagos), with no `Authorization` header on any gateway call:
 
 | Check | Result |
 | --- | --- |
 | `GET /health` | **HTTP 200**, `inside_sprite: true`, watchdog running |
-| `GET https://api.sprites.dev/v1/gateway/list` from the Sprite | **HTTP 200**, discovered **2** authorized connectors: **GitHub** (`github` / `gN7oM7fmJBJWEi4BLo7ltA`, account DevTomilola) and **Fly.io Machines** (`custom_api` / `i-shRiSaHUIv2bIc6vgROQ`) |
+| `GET https://api.sprites.dev/v1/gateway/list` from the Sprite | **HTTP 200**, discovered **3** authorized connectors: **Ollama** (`ollama` / `HtO_edaLeYlOnkS45neKhQ`), **GitHub** (`github` / `gN7oM7fmJBJWEi4BLo7ltA`, account DevTomilola), and **Fly.io Machines** (`custom_api` / `i-shRiSaHUIv2bIc6vgROQ`) |
+| Ollama `GET /api/tags` through the gateway | **HTTP 200**, 25 Cloud models including `gpt-oss:20b` and `gpt-oss:120b`, `auth_header_sent: false` |
+| Ollama `POST /api/chat` (`gpt-oss:20b`, `"stream": false`) | **HTTP 402** — the attached Ollama Cloud account has no usage credits (`auth_header_sent: false`). SiteDoctor falls back to the local checklist until credits are added at [ollama.com/plans](https://ollama.com/plans) |
 | GitHub `GET /user` through the gateway | **HTTP 200**, `login: DevTomilola`, `auth_header_sent: false` |
 | GitHub `GET /repos/DevTomilola/sitedoctor` through the gateway | **HTTP 200**, public repo, default branch `main`, `auth_header_sent: false` |
 | Fly.io Machines `GET /v1/apps?org_slug=ebenezer-akinrinsola` through the gateway | **HTTP 200**, `auth_header_sent: false`, `total_apps: 0` (no Machines apps in the org yet) |
-| Dashboard connectors panel | GitHub and Fly.io Machines show as **attached**; LLM / Pinecone / Box remain dark |
-| Draft-an-issue flow | A pending draft is created first; after **Approve & execute**, the gateway `POST /repos/DevTomilola/sitedoctor/issues` returned **HTTP 201** (`auth_header_sent: false`) and opened [issue #1](https://github.com/DevTomilola/sitedoctor/issues/1) — *SiteDoctor demo audit: 82/100 on fly.io* |
+| Dashboard connectors panel | **Ollama, GitHub, and Fly.io Machines** show as **attached**; Pinecone / Box remain dark |
+| Draft-an-issue flow | A pending draft is created first; after **Approve & execute**, the gateway `POST /repos/DevTomilola/sitedoctor/issues` returned **HTTP 201** (`auth_header_sent: false`) and opened [issue #1](https://github.com/DevTomilola/sitedoctor/issues/1) — *SiteDoctor demo audit: 82/100 on fly.io*. AI diagnosis text is included in later drafts when the Ollama call succeeds |
 | Zero Secrets on Disk proof panel | **100% clean** — 0 env hits, 0 credential files, no Authorization header ever sent |
 | Live audit `https://fly.io` | **82/100**, 26 findings (23 pass, 2 warnings) |
 | Live audit `https://example.com` | **42/100**, 23 findings (5 warnings) |
@@ -66,14 +68,14 @@ curl -s https://api.sprites.dev/v1/gateway/list
 
 | Connector   | Style                         | SiteDoctor uses it for                          |
 |-------------|-------------------------------|-------------------------------------------------|
-| OpenRouter  | **Managed** (plan-included) or BYOK | Audit diagnosis, chat, drafted fixes     |
-| Ollama Cloud| BYOK                          | Same LLM path if OpenRouter is not attached     |
+| Ollama Cloud| **BYOK** (partner connector, primary LLM) | Audit diagnosis and chat via `/api/chat` (`stream: false`, default model `gpt-oss:20b`) |
+| OpenRouter  | **Managed** (plan-included) or BYOK | Fallback LLM if Ollama is not attached or fails |
 | GitHub      | OAuth                         | Inspect repo, open issue or PR after approval   |
 | Pinecone    | BYOK                          | Semantic memory of historical findings          |
 | Box         | OAuth                         | Archive Markdown reports after approval         |
 | Fly.io Machines | **custom_api** (org token stays in the connector) | List Machines apps and add `.fly.dev` URLs to the watchdog in one click |
 
-OpenRouter is currently the managed provider documented by Fly.io. Ollama is bring-your-own-key (no Fly-managed option). GitHub and Box are OAuth. Pinecone is bring-your-own-key. You need **at least one** connector to satisfy the Hacksgiving rule; the agent is useful with zero (audits + watchdog still work) and becomes dramatically more capable as you attach more.
+This demo’s primary LLM is **Ollama Cloud** (bring-your-own-key; there is no Fly-managed Ollama option). OpenRouter remains supported as a fallback (managed or BYOK). GitHub and Box are OAuth. Pinecone is bring-your-own-key. You need **at least one** connector to satisfy the Hacksgiving rule; the agent is useful with zero (audits + watchdog still work) and becomes dramatically more capable as you attach more. Ollama Cloud chat/completions require usage credits on the Ollama account.
 
 ## Quick start (local preview)
 
@@ -154,13 +156,13 @@ sprite info -o ebenezer-akinrinsola -s sitedoctor
 
 In the [Fly.io dashboard](https://fly.io/dashboard): organization → **Sprites → Connectors**.
 
-1. **OpenRouter (recommended LLM):** Add connection → OpenRouter → enable the **managed** connector (or paste your own key). Usage of the managed connector rolls into your Sprites plan.
-2. **GitHub (OAuth):** Add connection → GitHub → approve repo/issue scopes.
-3. **Pinecone (BYOK):** Add connection → Pinecone → paste a key that can list indexes, query, upsert, and run inference. Optionally create an index named `sitedoctor-findings` (1024-dim, cosine) if you want to skip auto-create. Index *deletion* is intentionally not allowed through the connector.
-4. **Box (OAuth):** Add connection → Box → approve file access (`root_readwrite`). SiteDoctor creates a `SiteDoctor Reports` folder and uploads Markdown only after you approve a draft. Uploads are capped by the connector at 50 MiB.
-5. **Ollama Cloud (BYOK, optional):** Add connection → Ollama → paste an ollama.com API key. There is no Fly-managed Ollama option.
+1. **Ollama Cloud (primary LLM, BYOK):** Add connection → Ollama → paste an ollama.com API key. There is no Fly-managed Ollama option. The account needs [usage credits](https://ollama.com/plans). SiteDoctor calls `/api/chat` with `"stream": false` (the gateway buffers) and defaults to `gpt-oss:20b`.
+2. **OpenRouter (optional fallback LLM):** Add connection → OpenRouter → enable the **managed** connector (or paste your own key). Usage of the managed connector rolls into your Sprites plan.
+3. **GitHub (OAuth):** Add connection → GitHub → approve repo/issue scopes.
+4. **Pinecone (BYOK):** Add connection → Pinecone → paste a key that can list indexes, query, upsert, and run inference. Optionally create an index named `sitedoctor-findings` (1024-dim, cosine) if you want to skip auto-create. Index *deletion* is intentionally not allowed through the connector.
+5. **Box (OAuth):** Add connection → Box → approve file access (`root_readwrite`). SiteDoctor creates a `SiteDoctor Reports` folder and uploads Markdown only after you approve a draft. Uploads are capped by the connector at 50 MiB.
 6. **Fly.io Machines (custom_api):** This entry already has connector `i-shRiSaHUIv2bIc6vgROQ` with access policy Name Prefix `sitedoctor`. SiteDoctor auto-discovers it from `GET /v1/gateway/list` and can list apps at `/v1/apps?org_slug=ebenezer-akinrinsola`.
-7. **This demo's attached connectors:** GitHub OAuth `gN7oM7fmJBJWEi4BLo7ltA` (account DevTomilola) and Fly.io Machines `i-shRiSaHUIv2bIc6vgROQ` are both granted to Sprite name prefix `sitedoctor`. Ollama Cloud is being added next.
+7. **This demo's attached connectors:** Ollama Cloud `HtO_edaLeYlOnkS45neKhQ`, GitHub OAuth `gN7oM7fmJBJWEi4BLo7ltA` (account DevTomilola), and Fly.io Machines `i-shRiSaHUIv2bIc6vgROQ` are all granted to Sprite name prefix `sitedoctor`.
 
 Then open each connector and **grant this Sprite access** (name prefix, labels, or allow-all). A new connector denies every Sprite until you do — calls will return `403`. After that, restart or just refresh SiteDoctor; it calls `GET /v1/gateway/list` and lights up new capabilities automatically.
 

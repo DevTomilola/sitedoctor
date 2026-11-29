@@ -89,8 +89,9 @@ function showAudit(audit) {
     .join("");
   const analysis = audit.meta && audit.meta.analysis;
   $("analysis-body").textContent = analysis
-    || "Local checklist is ready. Attach OpenRouter (managed) or Ollama to have the agent write a full diagnosis through the Sprites gateway.";
-  $("analysis-tag").textContent = (audit.meta && audit.meta.analysis_provider) || (analysis ? "agent" : "local");
+    || "Local checklist is ready. When Ollama Cloud has usage credits, SiteDoctor writes a full diagnosis through the Sprites gateway.";
+  const provider = audit.meta && (audit.meta.analysis_model ? `${audit.meta.analysis_provider}/${audit.meta.analysis_model}` : audit.meta.analysis_provider);
+  $("analysis-tag").textContent = provider || (analysis ? "agent" : "local");
   $("analysis-tag").classList.toggle("good", Boolean(analysis));
   renderDiff(audit.meta && audit.meta.diff);
   renderFindings();
@@ -322,6 +323,20 @@ function renderLogs(rows) {
 }
 
 
+
+function llmDetail(cap) {
+  const conn = (cap && (cap.connector || cap.ollama || cap.openrouter)) || {};
+  const preferred = (cap && cap.preferred) || "";
+  const model = (cap && cap.model) || "";
+  const cid = conn.connection_id || "";
+  let detail = preferred === "ollama"
+    ? "Ollama Cloud (BYOK partner connector) — primary LLM for diagnosis and chat"
+    : "OpenRouter (managed or BYOK) / Ollama Cloud (BYOK)";
+  if (model) detail += " · " + model;
+  if (cid) detail += " · " + cid;
+  return detail;
+}
+
 function githubDetail(cap) {
   const conn = (cap && cap.connector) || {};
   const account = (cap && cap.account) || conn.account || conn.display_name || conn.username || "";
@@ -343,7 +358,7 @@ async function loadConnectors() {
   const fly = caps.fly_machines || {};
   const flyId = fly.connection_id || (fly.connector && fly.connector.connection_id) || "";
   const cards = [
-    { key: "llm", name: "LLM", detail: "OpenRouter (managed or BYOK) / Ollama Cloud (BYOK)", cap: caps.llm },
+    { key: "llm", name: "LLM", detail: llmDetail(caps.llm), cap: caps.llm },
     { key: "github", name: "GitHub", detail: githubDetail(caps.github), cap: caps.github },
     { key: "pinecone", name: "Pinecone", detail: "BYOK — semantic memory of past findings", cap: caps.pinecone },
     { key: "box", name: "Box", detail: "OAuth — archive Markdown reports after approval", cap: caps.box },

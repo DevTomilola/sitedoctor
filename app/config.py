@@ -39,9 +39,14 @@ GITHUB_CONNECTION_ID = os.environ.get(
     "SITEDOCTOR_GITHUB_CONNECTION_ID", "gN7oM7fmJBJWEi4BLo7ltA"
 ).strip()
 
+# Ollama Cloud BYOK partner connector (policy Name Prefix sitedoctor).
+OLLAMA_CONNECTION_ID = os.environ.get(
+    "SITEDOCTOR_OLLAMA_CONNECTION_ID", "HtO_edaLeYlOnkS45neKhQ"
+).strip()
+
 CONNECTOR_ID_OVERRIDES = {
     "openrouter": os.environ.get("SITEDOCTOR_OPENROUTER_CONNECTION_ID", "").strip(),
-    "ollama": os.environ.get("SITEDOCTOR_OLLAMA_CONNECTION_ID", "").strip(),
+    "ollama": OLLAMA_CONNECTION_ID,
     "github": GITHUB_CONNECTION_ID,
     "pinecone": os.environ.get("SITEDOCTOR_PINECONE_CONNECTION_ID", "").strip(),
     "box": os.environ.get("SITEDOCTOR_BOX_CONNECTION_ID", "").strip(),
@@ -51,7 +56,11 @@ CONNECTOR_ID_OVERRIDES = {
 OPENROUTER_MODEL = os.environ.get(
     "SITEDOCTOR_OPENROUTER_MODEL", "openai/gpt-4o-mini"
 )
-OLLAMA_MODEL = os.environ.get("SITEDOCTOR_OLLAMA_MODEL", "llama3.1")
+# gpt-oss:20b is in the Ollama Cloud catalog, smaller/faster than gpt-oss:120b,
+# and is the default we verified against GET /api/tags. Stream must be false
+# because the Sprites gateway buffers responses.
+OLLAMA_MODEL = os.environ.get("SITEDOCTOR_OLLAMA_MODEL", "gpt-oss:20b")
+OLLAMA_TIMEOUT_S = float(os.environ.get("SITEDOCTOR_OLLAMA_TIMEOUT", "90"))
 PINECONE_INDEX = os.environ.get("SITEDOCTOR_PINECONE_INDEX", "sitedoctor-findings")
 PINECONE_EMBED_MODEL = os.environ.get(
     "SITEDOCTOR_PINECONE_EMBED_MODEL", "llama-text-embed-v2"
